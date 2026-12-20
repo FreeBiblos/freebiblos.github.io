@@ -1,6 +1,6 @@
 // Offline support: cache the app and the Bible text on first visit.
 // Bump CACHE whenever files change so phones pick up a complete, matching set.
-const CACHE = 'kjv-v41';
+const CACHE = 'kjv-v42';
 const ASSETS = [
   './', 'index.html', 'css/style.css', 'js/app.js', 'js/sync.js', 'js/firebase-config.js',
   'vendor/firebase.js', 'data/kjv.json', 'manifest.webmanifest',
@@ -42,7 +42,9 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin && !isFont(url)) return;
   // Recorded audio streams straight from the server (media needs range requests).
   if (url.pathname.includes('/audio/')) return;
-  e.respondWith(isAppCode(url) ? networkFirst(e.request) : cacheFirst(e.request));
+  // Literature books are checked with the server first, so corrections reach readers.
+  const fresh = isAppCode(url) || url.pathname.includes('/literature/texts/');
+  e.respondWith(fresh ? networkFirst(e.request) : cacheFirst(e.request));
 });
 
 // Try the server (bypassing the HTTP cache); fall back to the saved copy when offline or slow.

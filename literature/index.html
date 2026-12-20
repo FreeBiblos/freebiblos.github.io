@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Literature · Free Biblos</title>
+<meta name="description" content="Classic Christian books, complete and unedited, free to read: The Pilgrim's Progress and more.">
+<meta name="theme-color" content="#f4eddc">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="lit.css">
+</head>
+<body class="lit">
+
+<!-- Library -->
+<main id="library">
+  <header class="lib-head">
+    <h1>Literature</h1>
+    <p class="muted">Classic books, complete and unedited, free to read.</p>
+  </header>
+  <ul id="shelf"></ul>
+  <footer class="lib-foot muted">
+    <a href="../">Free Biblos · Bible</a>
+  </footer>
+</main>
+
+<!-- Reader -->
+<header id="topbar" class="bar" hidden>
+  <button id="btn-lib" class="icon-btn" aria-label="Library" title="Library">
+    <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <button id="btn-nav" class="title-btn" aria-label="Contents"><span id="title"></span><span class="caret">▾</span></button>
+  <div class="bar-actions">
+    <button id="btn-about" class="icon-btn" aria-label="About this text" title="About this text">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/></svg>
+    </button>
+    <button id="btn-set" class="icon-btn aa" aria-label="Display settings" title="Display settings">Aa</button>
+  </div>
+</header>
+
+<main id="reader" hidden>
+  <div id="loading">Opening…</div>
+  <article id="book" lang="en"></article>
+</main>
+
+<div id="pager" hidden>
+  <div id="flow" lang="en"></div>
+  <div id="pagefoot"></div>
+</div>
+
+<!-- Scrubber: drag to dash through the book -->
+<div id="scrub" hidden>
+  <div id="scrub-label"></div>
+  <input id="scrub-range" type="range" min="0" max="1000" value="0" aria-label="Move through the book">
+</div>
+
+<!-- Dictionary card -->
+<div id="dict" hidden role="dialog" aria-label="Dictionary">
+  <div class="dict-head">
+    <span id="dict-word"></span><span id="dict-phon" class="muted"></span>
+    <button id="dict-close" aria-label="Close">✕</button>
+  </div>
+  <div id="dict-body"></div>
+  <div class="dict-links">
+    <a id="dict-1828" target="_blank" rel="noopener">Webster 1828</a>
+    <a id="dict-wikt" target="_blank" rel="noopener">Wiktionary</a>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="scrim" hidden></div>
+
+<section id="panel-nav" class="panel" hidden aria-label="Contents">
+  <div class="panel-head"><h2>Contents</h2><button class="close" aria-label="Close">✕</button></div>
+  <div class="panel-body" id="nav-body"></div>
+</section>
+
+<section id="panel-about" class="panel" hidden aria-label="About this text">
+  <div class="panel-head"><h2>About this text</h2><button class="close" aria-label="Close">✕</button></div>
+  <div class="panel-body" id="about-body"></div>
+</section>
+
+<section id="panel-set" class="panel" hidden aria-label="Display settings">
+  <div class="panel-head"><h2>Display</h2><button class="close" aria-label="Close">✕</button></div>
+  <div class="panel-body">
+    <div class="row"><span>Reading</span>
+      <div class="seg" id="set-mode"><button data-v="scroll">Scroll</button><button data-v="page">Pages</button></div>
+    </div>
+    <div class="row"><span>Text size</span>
+      <div class="seg"><button id="size-down" aria-label="Smaller text">A−</button><button id="size-up" aria-label="Larger text">A+</button></div>
+    </div>
+    <div class="row"><span>Font</span>
+      <div class="seg" id="set-font"><button data-v="literata">Literata</button><button data-v="garamond">Garamond</button></div>
+    </div>
+    <div class="row"><span>Theme</span>
+      <div class="seg" id="set-theme"><button data-v="paper">Paper</button><button data-v="white">White</button><button data-v="night">Night</button></div>
+    </div>
+    <p class="small-note muted">Press and hold any word to look it up. Tap the middle of the page to show the slider for moving quickly through the book.</p>
+  </div>
+</section>
+
+<script src="lit.js"></script>
+</body>
+</html>

@@ -15,6 +15,12 @@ A simple, book-like King James Bible reader. Plain HTML/CSS/JS, installable on p
 
 Data is kept on the device (localStorage). Optionally, sign in (under **Aa → Account**) with Google or with an email and password to sync your place, bookmarks, saved verses and reading plan across devices through Firebase. Email accounts must confirm their address before syncing. The KJV text is public domain: the 1769 standard text, cross-checked verse by verse against three independent KJV copies. Paragraph breaks follow the KJV's own ¶ marks.
 
+## Literature (freebiblos.com/literature)
+A separate shelf of classic books, kept apart from the Bible app (it shares only the look and the fonts). `literature/index.html` is the library and the reader; each book is one JSON file in `literature/texts/`.
+- **Reading:** scroll, or turn pages (swipe, tap the page edges, arrow keys or the mouse wheel), as in the Bible reader. Tap the middle of the page for the bars and a slider that moves quickly through the whole book. Your place in each book is remembered.
+- **Dictionary:** press and hold a word (or double-click it) to see its meaning, from the free [Dictionary API](https://dictionaryapi.dev) (Wiktionary data). Old forms such as *cometh* and *knowest* are looked up as *come* and *know*. Links open Webster's 1828 dictionary and Wiktionary.
+- **The Pilgrim's Progress** (John Bunyan), both parts, complete, built by `tools/literature/build_pilgrims_progress.py`. Part I: Project Gutenberg #131 (public domain), checked word by word against the 1678 first edition, EEBO-TCP A30170 ([Text Creation Partnership](https://textcreationpartnership.org), CC0), which also gives the 1678 title page. Part II (1684): George Offor's 1855 edition of Bunyan's Works, Project Gutenberg #6048 (public domain), without Offor's commentary footnotes. Wording and spelling are unchanged; only layout was touched.
+
 ## Sync setup (Firebase)
 1. Create a Firebase project, add a Web app, and paste its config values into `js/firebase-config.js`.
 2. Authentication → Sign-in method → enable **Google** and **Email/Password**. Under Settings → Authorized domains, add `bluesboy13.github.io`.
