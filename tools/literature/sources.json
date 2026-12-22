@@ -1,0 +1,266 @@
+{
+ "A30170.xml": {
+  "url": "https://raw.githubusercontent.com/textcreationpartnership/A30170/master/A30170.xml",
+  "bytes": 578078,
+  "sha256": "14c3c96cab3e5a57cb088d7b58c98ff2d40b05dffe25ab3c42d964a814896e5c",
+  "fetched": "2026-12-21"
+ },
+ "ia-thoughts-trotter-1910_djvu.txt": {
+  "url": "https://archive.org/download/thoughtstrbywftr00pascuoft/thoughtstrbywftr00pascuoft_djvu.txt",
+  "bytes": 984452,
+  "sha256": "5194e87a01c463e51e948f94cbeea6021d777c012759defe49681484d75c164e",
+  "fetched": "2026-12-21"
+ },
+ "pg1184-images.html": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/1184/pg1184-images.html",
+  "bytes": 3038795,
+  "sha256": "e43e57bd482ae70799d8f7c4056d5d9059662e7e73cde36767701c5cb6e39dcb",
+  "fetched": "2026-12-21"
+ },
+ "pg1184.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/1184/pg1184.txt",
+  "bytes": 2785469,
+  "sha256": "99245b8f3f6b637a3670d37305bb1ba52003f05797b6638571562999fd623f9c",
+  "fetched": "2026-12-21"
+ },
+ "pg120-images.html": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/120/pg120-images.html",
+  "bytes": 441571,
+  "sha256": "52758fe30fb635ab34f82460c96691f2acf0a88c59e303b7360976181edb8aae",
+  "fetched": "2026-12-21"
+ },
+ "pg120.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/120/pg120.txt",
+  "bytes": 399873,
+  "sha256": "5bc08275eacea8640b1aa185c645283bb8c564d7b23df6b03437d229b4fc6ebd",
+  "fetched": "2026-12-21"
+ },
+ "pg131.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/131/pg131.txt",
+  "bytes": 331509,
+  "sha256": "13188e0d8cdc003befb5f70a41234c7b619c142cbbe4871564fd06406bda94bb",
+  "fetched": "2026-12-21"
+ },
+ "pg13871-images.html": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/13871/pg13871-images.html",
+  "bytes": 94627,
+  "sha256": "383a01a9fa52b22c34c0c3f0f7d6adb393dc5f7ed65115fb9247d33f13f4d5e4",
+  "fetched": "2026-12-21"
+ },
+ "pg13871.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/13871/pg13871.txt",
+  "bytes": 80593,
+  "sha256": "1f4df307f62f2be596e4be48afce14067cea1a1f54c957639087386b180716e9",
+  "fetched": "2026-12-21"
+ },
+ "pg1400-images.html": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/1400/pg1400-images.html",
+  "bytes": 1093622,
+  "sha256": "414e67ec7531995995c1a9048b0b5264445f451f6524e50821ea08c9cfe0d3e9",
+  "fetched": "2026-12-21"
+ },
+ "pg1400.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/1400/pg1400.txt",
+  "bytes": 1058204,
+  "sha256": "9a637118af8e953e9764ec603d9b0a032883384d465acac2e27966a80cf1c6f8",
+  "fetched": "2026-12-21"
+ },
+ "pg1653-images.html": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/1653/pg1653-images.html",
+  "bytes": 407485,
+  "sha256": "9a789b8215bb406288d57cff59051dc4798eb86d9979c6d99480154fa1845b27",
+  "fetched": "2026-12-21"
+ },
+ "pg1653.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/1653/pg1653.txt",
+  "bytes": 374959,
+  "sha256": "7e9f72139575c267b0e65dd1c9665cc8541a289538fda4cff370dedd0cc83a74",
+  "fetched": "2026-12-21"
+ },
+ "pg1661-images.html": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/1661/pg1661-images.html",
+  "bytes": 640229,
+  "sha256": "02932f024deef2245d91362af5220f367c2c2dd5ba55bffd750a9015e7d5d7ae",
+  "fetched": "2026-12-21"
+ },
+ "pg1661.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/1661/pg1661.txt",
+  "bytes": 607606,
+  "sha256": "922e2a12ccb43a4c9544c260b2166c6ad2097aeb5957faeee113f173bb857cd0",
+  "fetched": "2026-12-21"
+ },
+ "pg16769-images.html": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/16769/pg16769-images.html",
+  "bytes": 390971,
+  "sha256": "e12634bcfb8d984aeaba6cf1bff55ade5a8bb689c29dc9eecdbd21241fe45a1c",
+  "fetched": "2026-12-21"
+ },
+ "pg16769.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/16769/pg16769.txt",
+  "bytes": 378867,
+  "sha256": "91fa0fc43804ed6337ec9c3871abd25e7848e27e163991e58b235597f215db2d",
+  "fetched": "2026-12-21"
+ },
+ "pg1695-images.html": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/1695/pg1695-images.html",
+  "bytes": 376620,
+  "sha256": "2fa8199c3c2af0654fc387f8e709c529a79dc526af8caf48082dd114221d2c0f",
+  "fetched": "2026-12-21"
+ },
+ "pg1695.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/1695/pg1695.txt",
+  "bytes": 355410,
+  "sha256": "16fde29acf764ba5742fd5db8833f424b6b89c0f6e282d518f6c626006faf6e1",
+  "fetched": "2026-12-21"
+ },
+ "pg1745-images.html": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/1745/pg1745-images.html",
+  "bytes": 994166,
+  "sha256": "8fb6b6845796023b9fcd0ddac959ab972eb3198555c551f55e248aad05d5e659",
+  "fetched": "2026-12-21"
+ },
+ "pg1745.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/1745/pg1745.txt",
+  "bytes": 952515,
+  "sha256": "50b4add4774723e2748a7a9ed6e64da9f1419e8fb1bc2b82943f16895278de47",
+  "fetched": "2026-12-21"
+ },
+ "pg18269-images.html": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/18269/pg18269-images.html",
+  "bytes": 871929,
+  "sha256": "5a87ce82aa2855bd9dd47bbcf2c1d0f2a1af964c0513c9aec0a74ccde15a1b26",
+  "fetched": "2026-12-21"
+ },
+ "pg18269.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/18269/pg18269.txt",
+  "bytes": 663179,
+  "sha256": "be863330cafa658e6ab10f79c1fdb89502fb13561699c1a6b31745289ae674fd",
+  "fetched": "2026-12-21"
+ },
+ "pg21-images.html": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/21/pg21-images.html",
+  "bytes": 352847,
+  "sha256": "e5e1c7a919a1ba8992d3df0e80d8beef2253a16684ca80bd2eaf706fe931d133",
+  "fetched": "2026-12-21"
+ },
+ "pg21.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/21/pg21.txt",
+  "bytes": 272338,
+  "sha256": "48f2d310226e175250988747ba4c81ff832a218b83c141b38c6dc047a25c1958",
+  "fetched": "2026-12-21"
+ },
+ "pg2701-images.html": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/2701/pg2701-images.html",
+  "bytes": 1472551,
+  "sha256": "0d0e2380d25f98987f955a232bb5b40e0ed303b92c7d6c8d2267e9f42aa43e23",
+  "fetched": "2026-12-21"
+ },
+ "pg2701.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/2701/pg2701.txt",
+  "bytes": 1276315,
+  "sha256": "b5e88b71a1cda068e9ab1d94344c9d932338ba6da1a66def97a1aecd9cfcc87d",
+  "fetched": "2026-12-21"
+ },
+ "pg3296-images.html": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/3296/pg3296-images.html",
+  "bytes": 702005,
+  "sha256": "fe45c0e9e88727748879b788c622cbe829db7106316f7a3e44349d00dde6eedc",
+  "fetched": "2026-12-21"
+ },
+ "pg3296.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/3296/pg3296.txt",
+  "bytes": 632170,
+  "sha256": "ef3fa6267968c875def9091a1882d14b525a85bbf6996a3e2f130a775b2e22d2",
+  "fetched": "2026-12-21"
+ },
+ "pg42671-images.html": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/42671/pg42671-images.html",
+  "bytes": 751682,
+  "sha256": "6dcc19a2fe25e50c1d1d63f52cdcec9ceeaba5627b9dd31affa4691feb5ed826",
+  "fetched": "2026-12-21"
+ },
+ "pg42671.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/42671/pg42671.txt",
+  "bytes": 725097,
+  "sha256": "3d2d320092e4b501cd0075bbc4fccac2c322d925710a9df05172e9cef86b5863",
+  "fetched": "2026-12-21"
+ },
+ "pg46-images.html": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/46/pg46-images.html",
+  "bytes": 226863,
+  "sha256": "5b73f18f2fb2a23758067c1f213cb65213c5644f917b80509fc9469b32996e80",
+  "fetched": "2026-12-21"
+ },
+ "pg46.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/46/pg46.txt",
+  "bytes": 182250,
+  "sha256": "8c36b93723d454982df045ec0efdf2664e5a48e6b5e2f670e883575f75ad0cc8",
+  "fetched": "2026-12-21"
+ },
+ "pg521-images.html": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/521/pg521-images.html",
+  "bytes": 671207,
+  "sha256": "e576baea2548ac3a105186b712672f65b3bab99d29424fa887865395993a1537",
+  "fetched": "2026-12-21"
+ },
+ "pg521.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/521/pg521.txt",
+  "bytes": 653990,
+  "sha256": "6c5c1dc78db2ecd92905b6dd75779eba2361d7ee38e55300002e5cbedda63778",
+  "fetched": "2026-12-21"
+ },
+ "pg6048.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/6048/pg6048.txt",
+  "bytes": 3337758,
+  "sha256": "4dfbe178e1188a4eb435994b4795e73bdbf3c7ec4b262443c1e7615cff29412b",
+  "fetched": "2026-12-21"
+ },
+ "pg654-images.html": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/654/pg654-images.html",
+  "bytes": 363617,
+  "sha256": "8b7788d5e0254534475bc3458488764eb43e944d263bd28a1f656b284b5c7566",
+  "fetched": "2026-12-21"
+ },
+ "pg654.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/654/pg654.txt",
+  "bytes": 336361,
+  "sha256": "d8a435e82bc4b95b81a19cf3adb412c920098099f16fe920b6fa646d012d1dbb",
+  "fetched": "2026-12-21"
+ },
+ "pg74-images.html": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/74/pg74-images.html",
+  "bytes": 536721,
+  "sha256": "cb75398422543a610ccb5aaf5cc352cced7d024c04315c8b4aec8de1eaec3b4a",
+  "fetched": "2026-12-21"
+ },
+ "pg74.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/74/pg74.txt",
+  "bytes": 434357,
+  "sha256": "74d77384b123a6360db9ab58463cff8b38df8525fbdc6000c81ee388e1f3cf10",
+  "fetched": "2026-12-21"
+ },
+ "pg829-images.html": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/829/pg829-images.html",
+  "bytes": 634909,
+  "sha256": "a6bc31aabf9a5241a5cd335c646d701f227d514bee9ae08b61c51f945ff7868a",
+  "fetched": "2026-12-21"
+ },
+ "pg829.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/829/pg829.txt",
+  "bytes": 613946,
+  "sha256": "fca36de3de0d8b831b7588cf1df84639ccf4c503172d6444ee61d1c1b2036edd",
+  "fetched": "2026-12-21"
+ },
+ "pg98-images.html": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/98/pg98-images.html",
+  "bytes": 959420,
+  "sha256": "528bf6810d2d0eed6df26dcfe4b30d419202143fc0e37366b59c89bb3441584c",
+  "fetched": "2026-12-21"
+ },
+ "pg98.txt": {
+  "url": "https://gutenberg.pglaf.org/cache/epub/98/pg98.txt",
+  "bytes": 807197,
+  "sha256": "d54c2b80d40a40b982cd88852c6180bb944d95acdb028af3d0e01a1750681784",
+  "fetched": "2026-12-21"
+ }
+}

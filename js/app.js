@@ -3,6 +3,14 @@
 (() => {
   'use strict';
 
+  // This script with an older page: in the middle of an update, one request was too slow and the phone's kept copy
+  // answered it. The page is loaded again, once.
+  if (!document.getElementById('gone')) {
+    let again = false;
+    try { again = !sessionStorage.getItem('loaded-again'); sessionStorage.setItem('loaded-again', '1'); } catch (e) { /* storage is off */ }
+    if (again) location.reload();
+    return;
+  }
   const $ = (s) => document.querySelector(s);
   const KEY = 'kjv-reader-v1';
   const PLAN_DAYS = 365;
@@ -20,6 +28,8 @@
     'lxx-en': { name: 'Septuagint (Brenton English)', short: 'LXX', file: 'data/lxx-en.json', apoc: 'data/kjv-apocrypha.json', lang: 'en' },
     wlc: { name: 'Hebrew (Westminster Leningrad Codex)', short: 'Hebrew', file: 'data/wlc.json', nt: 'data/tr.json', lang: 'he' },
   };
+  // Texts the Android app leaves out (js/app-mode.js has the list; empty on the website).
+  const LEFT_OUT = (window.InApp && window.InApp.leftOut) || [];
   // Bibles in other languages (public domain), grouped by language in the Text menu.
   // [id, language, name, short name for the title bar, language code]
   const LANG_TEXTS = [
@@ -55,12 +65,10 @@
     ['ja-kougo', '日本語 (Japanese)', '口語訳', '口語訳', 'ja'],
     ['vi-1934', 'Tiếng Việt (Vietnamese)', 'Kinh Thánh 1934', '1934', 'vi'],
     ['th', 'ไทย (Thai)', 'พระคัมภีร์ไทย', 'ไทย', 'th'],
-    ['bg', 'Български (Bulgarian)', 'Библия', 'Библия', 'bg'],
     ['el-vam', 'Ελληνικά (Modern Greek)', 'Βάμβας 1850', 'Βάμβας', 'el'],
     ['ml-1910', 'മലയാളം (Malayalam)', 'സത്യവേദപുസ്തകം 1910', '1910', 'ml'],
     ['my-jud', 'မြန်မာ (Burmese)', 'Judson 1835', 'Judson', 'my'],
     ['sr-dk', 'Српски (Serbian)', 'Даничић-Караџић', 'ДК', 'sr'],
-    ['sq', 'Shqip (Albanian)', 'Bibla', 'Bibla', 'sq'],
     ['mi', 'Māori', 'Paipera Tapu', 'Paipera', 'mi'],
     ['mg-1865', 'Malagasy', 'Baiboly 1865', '1865', 'mg'],
     ['it-dio', 'Italiano (Italian)', 'Diodati 1885', 'Diodati', 'it'],
@@ -93,8 +101,11 @@
     ['yo', 'Yorùbá', 'Bíbélì Mímọ́ (Open)', 'Bíbélì', 'yo'],
     ['ha', 'Hausa', 'Littafi Mai Tsarki (Open)', 'LMT', 'ha'],
     ['ig', 'Igbo', 'Baịbụlụ Nsọ (Open)', 'Baịbụlụ', 'ig'],
-  ];
+  ].filter(([id]) => !LEFT_OUT.includes(id));
   LANG_TEXTS.forEach(([id, group, name, short, lang]) => { TEXTS[id] = { name, short, file: `data/texts/${id}.json`, lang, group }; });
+  // Texts that were here and were taken off (21 December 2026: their publishers hold the rights). Somebody who had
+  // chosen one reads the King James Version at the same place, and is told so until they close the line.
+  const TAKEN_OFF = { bg: 'The Bulgarian Bible (Veren edition)', sq: 'The Albanian Bible (Diodati i Ri)' };
   // The ESV is under copyright (Crossway), so it is only for the owner's account, read through
   // Crossway's ESV API with the owner's own key. Following the API's terms, it is fetched and shown
   // one chapter at a time, kept only in memory (never more than 500 verses or half a book), and each
@@ -131,8 +142,12 @@
     const settings = { ...DEFAULTS.settings, ...s.settings };
     // Highlighting the whole verse became the default; keep "Word" only for those who picked it.
     if (!settings.followSet) settings.follow = 'verse';
+    if (LEFT_OUT.includes(settings.text)) settings.text = 'kjv';   // chosen on the website, in the same Chrome
+    let gone = TAKEN_OFF[s.goneText] ? s.goneText : '';            // told, and not closed yet
+    if (TAKEN_OFF[settings.text]) { gone = settings.text; settings.text = 'kjv'; }
     return {
       settings,
+      goneText: gone,
       ribbon: { ...DEFAULTS.ribbon, ...s.ribbon },
       ribbonText: s.ribbonText || 'kjv',
       bookmarks: Array.isArray(s.bookmarks) ? s.bookmarks : [],
@@ -280,15 +295,16 @@
     return true;
   }
   // Many more languages live in the FreeBiblos/BibleApp-texts repo (gzip-compressed, listed in its
-  // index.json); they join the Text menu once the list has been fetched.
-  const REMOTE_TEXTS = 'https://freebiblos.github.io/BibleApp-texts/texts/';
+  // index.json); they join the Text menu once the list has been fetched. The address is the site's own: GitHub sends
+  // freebiblos.github.io there with a redirect that browsers refuse for a fetch.
+  const REMOTE_TEXTS = 'https://freebiblos.com/BibleApp-texts/texts/';
   let remoteIndex = null;
   async function loadRemoteIndex() {
     if (remoteIndex) return remoteIndex;
     try {
       const list = await (await fetch(REMOTE_TEXTS + 'index.json')).json();
       list.forEach((e) => {
-        if (TEXTS[e.id]) return;
+        if (TEXTS[e.id] || LEFT_OUT.includes(e.id)) return;
         TEXTS[e.id] = { name: e.name, short: e.short, file: REMOTE_TEXTS + e.id + '.json.gz', lang: e.lang, dir: e.dir, group: e.group, license: e.license };
         LANG_TEXTS.push([e.id, e.group, e.name, e.short, e.lang]);
       });
@@ -892,6 +908,7 @@
     state.ribbon = p;
     updateTitle();
     touch();
+    logPlace();
   }
   function updateTitle() {
     const r = state.ribbon;
@@ -919,6 +936,7 @@
     if (moved) touch(); else save();
     if (flash && v > 1) flashVerse(c, v);
     if (player.active) afterNavigate(b, c, v);
+    logPlace();
   }
   function flashVerse(c, v) {
     const root = state.settings.mode === 'page' ? flow : bookEl;
@@ -954,6 +972,7 @@
     document.querySelector('meta[name="theme-color"]').content = THEME_COLORS[s.theme];
     $('#btn-vn').setAttribute('aria-pressed', String(s.vn));
     if ($('#set-text').value !== s.text) $('#set-text').value = s.text;
+    $('#text-credit').href = 'credits/#' + s.text;
     for (const [id, val] of [['#set-font', s.font], ['#set-theme', s.theme], ['#set-align', s.align], ['#set-under', s.under ? 'on' : 'off'], ['#set-follow', s.follow], ['#set-mode', s.mode], ['#set-vn', s.vn ? 'on' : 'off'], ['#set-cn', s.cn ? 'on' : 'off'], ['#set-full', s.fullscreen ? 'on' : 'off']]) {
       $(id).querySelectorAll('button').forEach((btn) => btn.classList.toggle('on', btn.dataset.v === val));
     }
@@ -1020,6 +1039,7 @@
     if (player.active) stopPlayer();
     const k = toKjv(state.ribbon);
     state.settings.text = id;
+    if (state.goneText) closeGone();
     esvPageMode();
     buildText(id);
     state.ribbon = fromKjv(k);
@@ -1227,7 +1247,7 @@
   });
 
   // ---------- Panels ----------
-  const PANELS = ['#panel-nav', '#panel-bm', '#panel-plan', '#panel-set', '#panel-account'];
+  const PANELS = ['#panel-nav', '#panel-bm', '#panel-plan', '#panel-set', '#panel-account', '#panel-mybooks'];
   const anyPanelOpen = () => PANELS.some((p) => !$(p).hidden);
   function openPanel(id) {
     closePanels();
@@ -1511,6 +1531,16 @@
   });
   $('#planpill-x').addEventListener('click', hidePlanPill);
 
+  // ---------- A text that was taken off ----------
+  function showGone() {
+    const what = TAKEN_OFF[state.goneText];
+    $('#gone').hidden = !what;
+    if (what) $('#gone-text').textContent = `${what} is no longer on FreeBiblos. This is the King James Version, at the same place.`;
+  }
+  function closeGone() { state.goneText = ''; showGone(); save(); }
+  $('#gone-x').addEventListener('click', closeGone);
+  $('#gone-choose').addEventListener('click', () => $('#btn-set').click());
+
   // ---------- Read aloud ----------
   // Two engines: recorded audio in the app's own "Daniel" voice (the default, streamed per
   // chapter with verse timings), and the device's speech voices (offline, or chapters not yet
@@ -1525,7 +1555,7 @@
   // voice, in the same layout (books 67-80 are the extra Septuagint books).
   const RECORDINGS = {
     kjv: { bases: AUDIO_BASES, speed: AUDIO_SPEED },
-    el: { bases: ['https://freebiblos.github.io/BibleApp-audio-el/'], speed: 1 },
+    el: { bases: ['https://freebiblos.com/BibleApp-audio-el/'], speed: 1 },
   };
   // Which recording reads this book, if any: Daniel for the KJV (when he's the chosen voice),
   // the Greek voice for Greek text whatever English voice is chosen.
@@ -2081,7 +2111,7 @@
   let resizeTimer = 0;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { if (BIBLE) relayout(); }, 200);
+    resizeTimer = setTimeout(() => { if (BIBLE && !$('#loading')) relayout(); }, 200);   // not while the text is still loading
   });
 
   async function init() {
@@ -2113,8 +2143,10 @@
     const r = state.ribbon;
     if (!BIBLE[r.b] || r.c > chapterCount(r.b)) state.ribbon = { ...DEFAULTS.ribbon };
     if (state.settings.mode === 'page') setBars(false);
+    renderedBook = -1;   // a sync or a turn of the phone meanwhile may have drawn the King James text, which loads first
     relayout();
     showPlanPill();
+    if (state.goneText) { showGone(); save(); }
     // Re-measure once web fonts arrive so pages and position stay accurate.
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
   }
@@ -2224,6 +2256,52 @@
     releaseHold() { syncHold = false; },
     toast,
   };
+
+  // ---------- My books: the reading log (js/readinglog.js) ----------
+  // Each Bible book is one book on the shelf, "bible-01" (Genesis) to "bible-66" (Revelation) in the KJV's order, and
+  // "bible-67" on for the Septuagint's extra books; its parts are its chapters in the KJV's numbering, so the shelf
+  // agrees whichever text is on screen.
+  const bookId = (b) => `bible-${pad(b + 1, 2)}`;
+  function logPlace() {
+    if (!window.ReadingLog || !KJV || !BIBLE) return;
+    const r = state.ribbon;
+    if (!BIBLE[r.b]) return;
+    if (isExtra(r.b)) {
+      const title = bookName(r.b).slice(0, 120);
+      ReadingLog.at({ id: bookId(r.b), title, pos: r.c, of: chapterCount(r.b), part: `Chapter ${chLabel(r.b, r.c)}`.slice(0, 120) });
+      return;
+    }
+    const k = state.ribbonText === state.settings.text && SRC[r.b] !== 'kjv' ? toKjv(r) : r;
+    const of = KJV[k.b][1].length;
+    ReadingLog.at({ id: bookId(k.b), title: KJV[k.b][0], pos: Math.min(Math.max(1, k.c), of), of, part: `Chapter ${k.c}` });
+  }
+  function openShelf() {
+    openPanel('#panel-mybooks');
+    if (window.ReadingLog) ReadingLog.render();
+  }
+  $('#btn-mybooks').addEventListener('click', openShelf);
+  if (window.ReadingLog) {
+    ReadingLog.init({
+      app: 'freebiblos',
+      mode: 'chapters',
+      reading: () => !!BIBLE && !anyPanelOpen(),
+      playing: () => player.playing,
+      books: () => (KJV ? KJV.slice(0, 66).map(([name], b) => ({ id: bookId(b), title: name })) : []),
+      open: (id) => {
+        const b = +id.slice(6) - 1;
+        if (!KJV || !(b >= 0)) return;
+        closePanels();
+        if (b >= 66) {
+          if (!BIBLE[b]) return toast('This book is in the Septuagint: switch to LXX under Aa → Text.');
+          return goTo(b, 1, 1);
+        }
+        const p = fromKjv({ b, c: 1, v: 1 });
+        goTo(p.b, p.c, p.v);
+      },
+      openShelf,
+      toast,
+    });
+  }
 
   // ---------- Install as an app ----------
   // Android (Chrome, Edge, Samsung Internet) has its own install prompt, which puts Free Bible in the

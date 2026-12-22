@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Delete your FreeBiblos account</title>
+<meta name="description" content="How to delete a FreeBiblos account and the reading kept with it, in the app or on this page.">
+<meta name="theme-color" content="#f4eddc">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
+<link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/pages.css">
+</head>
+<body>
+<main class="page">
+  <p class="page-back"><a href="../../">‹ FreeBiblos</a></p>
+  <h1>Delete your FreeBiblos account</h1>
+  <p>This page is for accounts made in FreeBiblos, at freebiblos.com or in the FreeBiblos app for Android, published by smashPC LLC. An account can be deleted here, in the app, or by email.</p>
+
+  <section class="card" aria-labelledby="here">
+    <h2 id="here">Delete it on this page</h2>
+    <p id="who" class="muted">Loading…</p>
+    <p id="words" class="notice" role="alert"></p>
+    <div id="out" hidden>
+      <button type="button" id="google" class="secondary wide google">Continue with Google</button>
+      <div class="or"><span>or use your email</span></div>
+      <form id="in-form" autocomplete="on">
+        <input id="email" type="email" autocomplete="username" placeholder="Email" aria-label="Email" required>
+        <input id="pass" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+        <button type="submit" class="primary wide">Sign in</button>
+        <button type="button" class="link" id="forgot">Forgot password?</button>
+      </form>
+    </div>
+    <div id="in" hidden>
+      <div id="delete"></div>
+      <button type="button" class="link" id="signout">Sign out</button>
+    </div>
+  </section>
+
+  <h2>In the app or the reader</h2>
+  <ol>
+    <li>Open FreeBiblos and tap <b>Aa</b>, then the first row, <b>Signed in</b>.</li>
+    <li>Tap <b>Delete account</b>.</li>
+    <li>Read what is removed, then tap <b>Delete account</b> again. If the last sign-in was more than a few minutes ago, the app asks for the password, or for Google’s sign-in, once more first.</li>
+  </ol>
+
+  <h2>By email</h2>
+  <p>If you can’t sign in, write to <a href="mailto:support@smashpc.com?subject=Delete%20my%20FreeBiblos%20account">support@smashpc.com</a> from the account’s email address and ask for the FreeBiblos account to be deleted.</p>
+
+  <h2>What is deleted</h2>
+  <ul>
+    <li><b>The sign-in:</b> the email address, the password (kept by Firebase in scrambled form) and the account ID; for a Google sign-in, the name and picture address Google gave.</li>
+    <li><b>The reading kept with the account:</b> the reading place, bookmarks, saved verses and reading plan.</li>
+    <li><b>The reading log on the device you delete it from:</b> My books, in FreeBiblos and in Classic Books. It is kept on the device and is not part of the account, so on any other device it stays, and so it does when the account is deleted by email.</li>
+  </ul>
+  <p>All of it is removed when the button is pressed, and a deleted account can’t be brought back. Google, which stores accounts for FreeBiblos (Firebase), says that it removes deleted accounts from its backup systems within 180 days, and that it keeps the internet addresses used for signing in for a few weeks.</p>
+
+  <h2>What stays</h2>
+  <ul>
+    <li><b>The copy on your devices.</b> FreeBiblos keeps your reading place, bookmarks, saved verses and plan on each device you use, with or without an account. Clearing freebiblos.com’s data in the browser’s settings removes it. On Android the app keeps its data in the phone’s browser, so the same setting clears it.</li>
+    <li><b>Your Google Account.</b> Deleting a FreeBiblos account does not change it. Google’s own list of apps you have signed in to is at <a href="https://myaccount.google.com/connections" rel="noopener">myaccount.google.com/connections</a>.</li>
+  </ul>
+
+  <h2>Deleting some of it</h2>
+  <p>Without deleting the account: the ✕ beside a bookmark or a saved verse removes it, and Restart plan clears the reading plan. While you are signed in, the change is made in the account too. In My books, ⋯ beside a book and then Remove takes it and its reading time off the log.</p>
+
+  <p class="page-foot"><a href="../../privacy/">Privacy policy</a> · smashPC LLC, 251 N. Elmwood Ave., Palatine, IL 60074</p>
+</main>
+<script src="../../js/page.js"></script>
+<script src="../../js/readinglog.js"></script>
+<script type="module" src="delete.js"></script>
+</body>
+</html>

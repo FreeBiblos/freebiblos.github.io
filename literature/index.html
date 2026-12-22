@@ -3,38 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Literature · Free Biblos</title>
-<meta name="description" content="Classic Christian books, complete and unedited, free to read: The Pilgrim's Progress and more.">
+<title>Classic Books · FreeBiblos</title>
+<meta name="description" content="Classic books, complete and unabridged, free to read: The Pilgrim's Progress, Pride and Prejudice, Moby-Dick and more.">
 <meta name="theme-color" content="#f4eddc">
 <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icons/classic-books-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
 <link rel="stylesheet" href="../css/style.css">
 <link rel="stylesheet" href="lit.css">
+<link rel="stylesheet" href="classics.css">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="../js/app-mode.js"></script>
 </head>
 <body class="lit">
 
 <!-- Library -->
 <main id="library">
   <header class="lib-head">
-    <h1>Literature</h1>
-    <p class="muted">Classic books, complete and unedited, free to read.</p>
+    <div class="lib-head-row">
+      <h1>Classic Books</h1>
+      <button id="lib-mybooks" class="secondary lib-mybooks-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5v13"/></svg>My books</button>
+    </div>
+    <p class="muted">Complete and unabridged, free to read.</p>
   </header>
-  <ul id="shelf"></ul>
+  <div class="shelf-find">
+    <input id="shelf-search" type="search" placeholder="Search by title or author" aria-label="Search by title or author" autocomplete="off">
+    <div id="shelf-groups" class="chips"></div>
+  </div>
+  <div id="shelf"></div>
   <footer class="lib-foot muted">
-    <a href="../">Free Biblos · Bible</a>
+    <a href="../">FreeBiblos, the Bible reader</a>
+    <span class="lib-links"><a href="privacy/">Privacy policy</a> · <a href="credits/">Credits</a></span>
   </footer>
 </main>
+<script src="catalog.js"></script>
+<script src="bookdata.js"></script>
+<script src="shelf.js"></script>
 
 <!-- Reader -->
 <header id="topbar" class="bar" hidden>
-  <button id="btn-lib" class="icon-btn" aria-label="Library" title="Library">
+  <button id="btn-lib" class="icon-btn" aria-label="Back to the shelf" title="Back to the shelf">
     <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
   </button>
   <button id="btn-nav" class="title-btn" aria-label="Contents"><span id="title"></span><span class="caret">▾</span></button>
   <div class="bar-actions">
+    <button id="btn-mybooks" class="icon-btn" aria-label="My books" title="My books">
+      <svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5v13"/></svg>
+    </button>
     <button id="btn-about" class="icon-btn" aria-label="About this text" title="About this text">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/></svg>
     </button>
@@ -79,6 +96,11 @@
   <div class="panel-body" id="nav-body"></div>
 </section>
 
+<section id="panel-mybooks" class="panel" hidden aria-label="My books">
+  <div class="panel-head"><h2>My books</h2><button class="close" aria-label="Close">✕</button></div>
+  <div class="panel-body" id="mybooks-body"></div>
+</section>
+
 <section id="panel-about" class="panel" hidden aria-label="About this text">
   <div class="panel-head"><h2>About this text</h2><button class="close" aria-label="Close">✕</button></div>
   <div class="panel-body" id="about-body"></div>
@@ -103,6 +125,9 @@
   </div>
 </section>
 
+<script src="../js/readinglog.js"></script>
 <script src="lit.js"></script>
+<script src="classics.js"></script>
+<script src="../js/back.js"></script>
 </body>
 </html>

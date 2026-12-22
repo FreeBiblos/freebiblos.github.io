@@ -1,31 +1,22 @@
-/* Free Biblos · Literature
+/* Classic Books (freebiblos.com/literature)
    A library of classic books and a reader that works like the Bible reader: scroll or turn pages,
    a slider to move quickly through the book, and press-and-hold on any word for its meaning.
    Plain JS, no dependencies. Settings and places are kept in localStorage. */
 (() => {
   'use strict';
+  // This script with an older page: in the middle of an update, one request was too slow and the phone's kept copy
+  // answered it. The page is loaded again, once.
+  if (!window.LIT_CATALOG) {
+    let again = false;
+    try { again = !sessionStorage.getItem('loaded-again'); sessionStorage.setItem('loaded-again', '1'); } catch (e) { /* storage is off */ }
+    if (again) location.reload();
+    return;
+  }
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => Array.from(document.querySelectorAll(s));
 
   // ---------- The library ----------
-  const WORKS = [
-    {
-      id: 'pilgrims-progress',
-      file: 'texts/pilgrims-progress.json',
-      title: "The Pilgrim's Progress",
-      short: "Pilgrim's Progress",
-      author: 'John Bunyan',
-      year: '1678 · 1684',
-      spine: 'Pilgrim’s Progress',
-      desc: 'Both parts, complete and unabridged: Christian’s journey from the City of Destruction to the Celestial City, and Christiana’s that follows it. With Bunyan’s own verses, prefaces and scripture references.',
-      about: `
-        <p><b>What you are reading.</b> The whole of <i>The Pilgrim’s Progress</i> in Bunyan’s own words, both parts, with nothing abridged, retold or modernised in wording. It keeps his verse prefaces (“The Author’s Apology” and “The Author’s Way of Sending Forth His Second Part”), the rhymes he set through the story, his margin notes (shown in small grey type, such as “Christian’s choice”), and his scripture references.</p>
-        <p><b>The First Part</b> (1678) is the text as Bunyan finished revising it in later editions, which added passages such as Mr. Worldly Wiseman. It comes from Project Gutenberg’s transcription (eBook #131). It was checked word by word against Bunyan’s first edition of 1678 (Nath. Ponder, London), keyed by the Text Creation Partnership (EEBO-TCP A30170, public domain): about 91% of the first edition’s words match in order, and the rest are old spellings (“Countrey”), words the 1678 scan could not show, and Bunyan’s own later revisions. The title page shown at the start is the 1678 one.</p>
-        <p><b>The Second Part</b> (1684) comes from George Offor’s edition of Bunyan’s Works (1855), transcribed by Project Gutenberg (eBook #6048). Offor’s many footnotes are commentary by later writers, so they are left out. In the Second Part, the few single words in [square brackets] are ones Offor’s edition added for sense.</p>
-        <p><b>What was changed:</b> layout only. Spelling is as these editions printed it (shew, Saviour, catch’d), and “--” is printed as a dash. The contents list names stages of the journey so you can find your way around; Bunyan did not divide the book into chapters, and those names are not added to the text.</p>
-        <p>All of it is in the public domain. Word meanings come from the free Dictionary API (Wiktionary), with links to Webster’s 1828 dictionary, which is closer to Bunyan’s English.</p>`,
-    },
-  ];
+  const WORKS = window.LIT_CATALOG;   // catalog.js, made by tools/literature/build.py; the shelf itself is shelf.js
 
   // ---------- Settings and places ----------
   const SKEY = 'lit-settings-v1';
@@ -43,13 +34,21 @@
   const saveSettings = () => { try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch (e) { /* ignore */ } };
   const posKey = (id) => 'lit-pos-' + id;
   function loadPos(id) { try { return JSON.parse(localStorage.getItem(posKey(id))) || { i: 0 }; } catch (e) { return { i: 0 }; } }
-  let posTimer = 0;
+  let posTimer = 0, posWait = null;
   function savePos() {
     if (!book) return;
+    logPlace();   // the reading log follows the place (goTo, scrolling, page turns)
     clearTimeout(posTimer);
-    const i = anchor;
-    posTimer = setTimeout(() => { try { localStorage.setItem(posKey(book.id), JSON.stringify({ i, t: Date.now() })); } catch (e) { /* ignore */ } }, 300);
+    posWait = { id: book.id, i: anchor };
+    posTimer = setTimeout(writePos, 300);
   }
+  function writePos() {   // at once when the book or the page is closed
+    clearTimeout(posTimer);
+    const p = posWait;
+    posWait = null;
+    if (p) try { localStorage.setItem(posKey(p.id), JSON.stringify({ i: p.i, t: Date.now() })); } catch (e) { /* ignore */ }
+  }
+  window.addEventListener('pagehide', writePos);
 
   function applySettings() {
     const body = document.body;
@@ -65,64 +64,61 @@
   }
 
   // ---------- Library view ----------
+  // On the website the page is named with the site; in the app (../js/app-mode.js) the app is the site.
+  const SITE = window.InApp && window.InApp.classics ? 'Classic Books' : 'Classic Books · FreeBiblos';
   function showLibrary() {
     closeReader();
-    document.title = 'Literature · Free Biblos';
+    document.title = SITE;
     $('#library').hidden = false;
-    $('#shelf').innerHTML = WORKS.map((w) => {
-      const p = loadPos(w.id);
-      const place = p.t ? `<div class="w-place">Continue reading</div>` : '';
-      return `<li><button class="work" data-id="${w.id}">
-        <span class="spine">${esc(w.spine)}</span>
-        <span><div class="w-title">${esc(w.title)}</div><div class="w-meta">${esc(w.author)} · ${esc(w.year)}</div>
-        <div class="w-desc">${esc(w.desc)}</div>${place}</span></button></li>`;
-    }).join('');
+    LitShelf.draw(loadPos);
   }
   $('#shelf').addEventListener('click', (e) => {
-    const b = e.target.closest('.work');
+    const b = e.target.closest('[data-id]');
     if (b) location.hash = b.dataset.id;
   });
 
   // ---------- Book data ----------
-  let book = null;           // { id, work, sections, blocks: [{t, x, s}], cum: [chars before block i], total }
+  let book = null;           // LitBook's (bookdata.js): { id, work, sections, blocks: [{t, x, s}], starts, cum, total, has, need, keep }
+  let opening = 0;
   async function openBook(work) {
+    const turn = ++opening;
     $('#library').hidden = true;
     $('#topbar').hidden = false;
     $('#reader').hidden = false;
     $('#scrub').hidden = false;
     $('#loading').hidden = false;
+    $('#loading').textContent = 'Opening…';
     $('#title').textContent = work.short;
-    document.title = work.title + ' · Free Biblos';
+    document.title = `${work.title} · Classic Books`;
     setBars(true);
-    let data;
+    // Pages are measured in the real font, so give it a moment to arrive.
+    const fam = settings.font === 'garamond' ? 'EB Garamond' : 'Literata';
+    const font = Promise.race([Promise.resolve(document.fonts && document.fonts.load(`${settings.size}px "${fam}"`)).catch(() => { /* ignore */ }),
+      new Promise((r) => setTimeout(r, 2500))]);
+    let b;
+    const at = loadPos(work.id).i || 0;
     try {
-      const res = await fetch(work.file);
-      data = await res.json();
+      b = await LitBook.open(work);
+      await b.need(b.blocks[Math.min(at, b.blocks.length - 1)].s);
     } catch (e) {
-      $('#loading').textContent = 'Could not open the book. Check your connection and try again.';
+      if (turn === opening) $('#loading').textContent = 'Could not open the book. Check your connection and try again.';
       return;
     }
-    const blocks = [], starts = [];
-    data.sections.forEach((s, k) => {
-      starts.push(blocks.length);
-      for (const [t, x] of s.blocks) blocks.push({ t, x, s: k });
-    });
-    const cum = [];
-    let n = 0;
-    for (const b of blocks) { cum.push(n); n += b.x.length; }
-    book = { id: work.id, work, sections: data.sections, blocks, starts, cum, total: n };
-    // Pages are measured in the real font, so give it a moment to arrive.
-    try {
-      const fam = settings.font === 'garamond' ? 'EB Garamond' : 'Literata';
-      await Promise.race([document.fonts.load(`${settings.size}px "${fam}"`), new Promise((r) => setTimeout(r, 2500))]);
-    } catch (e) { /* ignore */ }
+    await font;
+    if (turn !== opening) return;        // another book, or the shelf, was opened meanwhile
+    book = b;
     $('#loading').hidden = true;
     renderToc();
-    $('#about-body').innerHTML = work.about;
-    goTo(loadPos(work.id).i || 0);
+    $('#about-body').innerHTML = book.about;
+    goTo(at);
+    book.keep(sectionOf(anchor)).catch(() => { /* the rest is fetched when it is reached */ });
   }
   function closeReader() {
+    opening++;
+    writePos();
+    going = -1;
     book = null;
+    if (window.ReadingLog) ReadingLog.at(null);
     for (const id of ['#topbar', '#reader', '#pager', '#scrub']) $(id).hidden = true;
     $('#book').innerHTML = '';
     $('#flow').innerHTML = '';
@@ -132,22 +128,76 @@
 
   // ---------- Rendering ----------
   function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  // The block types are listed in tools/literature/shape.py. _italics_, ^small capitals^ and ⟦1⟧ (a note's number) are marks in the text.
+  const CLASS = { p: '', vc: 'v vc' };
+  const inline = (x) => x.replace(/_([^_]+)_/g, '<i>$1</i>').replace(/\^([^^]+)\^/g, '<span class="sc">$1</span>').replace(/⟦([^⟧]+)⟧/g, '<sup class="call">$1</sup>');
+  const isCaps = (x) => /[A-ZÆŒ]{2}/.test(x) && x === x.toUpperCase();
   function blockHTML(b, i) {
-    let x = esc(b.x);
-    if (b.t === 'p') x = x.replace(/^([A-Z][A-Z-]+(?: [A-Z][A-Z-]+)?\.)(\s)/, '<span class="spk">$1</span>$2');
-    if (b.t === 'v') x = x.split('\n').map((l) => `<span class="l">${l}</span>`).join('');
-    if (b.t === 'tp' && i === 0) x += '<span class="tp-note">Title page of the first edition, 1678</span>';
-    const cls = { p: '', v: 'v', n: 'n', h: 'h', sub: 'sub', sig: 'sig', tp: 'tp' }[b.t] || '';
-    return `<p class="${cls}" data-i="${i}">${x}</p>`;
+    let x = inline(esc(b.x));
+    if (b.t === 'p' && book.speakers) x = x.replace(/^([A-Z][A-Z-]+(?: [A-Z][A-Z-]+)?\.)(\s)/, '<span class="spk">$1</span>$2');
+    if (b.t === 'v' || b.t === 'vc') x = x.split('\n').map((l) => `<span class="l">${l}</span>`).join('');
+    if (b.t === 'h') x = x.replace(/—$/, '');
+    if (b.t === 'tb') x = x.split('\n').map((r) => `<span class="tr">${r.split('\t').map((c) => `<span class="td">${c}</span>`).join('')}</span>`).join('');
+    if (b.t === 'tp' && i === 0 && book.tpNote) x += `<span class="tp-note">${esc(book.tpNote)}</span>`;
+    const two = b.t === 'tb' && b.x.split('\n').every((r) => r.length > 60 || !/\t.*\t/.test(r)) && b.x.length > 60 * b.x.split('\n').length ? ' two' : '';
+    const caps = (b.t === 'h' || b.t === 'sub' || b.t === 'pt') && isCaps(b.x) ? ' caps' : '';
+    return `<p class="${b.t in CLASS ? CLASS[b.t] : b.t}${caps}${two}" data-i="${i}">${x}</p>`;
   }
-  function sectionHTML(k) {
+  const lastOf = (k) => (k + 1 < book.sections.length ? book.starts[k + 1] : book.blocks.length);
+  function sectionInner(k) {
     const s = book.sections[k];
-    const first = book.starts[k];
-    const last = k + 1 < book.sections.length ? book.starts[k + 1] : book.blocks.length;
-    let h = `<section class="sec" data-s="${k}">`;
-    if (k === 0 || book.sections[k - 1].part !== s.part) h += `<h2 class="part-title">${esc(s.part)}</h2>`;
-    for (let i = first; i < last; i++) h += blockHTML(book.blocks[i], i);
-    return h + '</section>';
+    let h = '';
+    if (book.partTitles && (k === 0 || book.sections[k - 1].part !== s.part)) h += `<h2 class="part-title">${esc(s.part)}</h2>`;
+    for (let i = book.starts[k]; i < lastOf(k); i++) h += blockHTML(book.blocks[i], i);
+    return h;
+  }
+  const sectionHTML = (k) => `<section class="sec" data-s="${k}">${sectionInner(k)}</section>`;
+
+  // In scroll mode every section has its place in the page, but only those near the screen are drawn: a long novel is
+  // fourteen thousand paragraphs. An undrawn section is as tall as its number of characters suggests.
+  function guessHeight(k) {
+    const s = book.sections[k];
+    const perLine = Math.max(20, $('#book').clientWidth / (settings.size * 0.47));
+    return Math.round((s.c / perLine + s.n * 0.5) * settings.size * 1.62);
+  }
+  function drawShell() {
+    $('#book').innerHTML = book.sections.map((_, k) => `<section class="sec" data-s="${k}" data-wait></section>`).join('');
+    guessAll();
+  }
+  function guessAll() { $$('#book .sec[data-wait]').forEach((el) => { el.style.height = guessHeight(+el.dataset.s) + 'px'; }); }
+  function drawSection(el) {
+    if (!el.hasAttribute('data-wait')) return;
+    el.innerHTML = sectionInner(+el.dataset.s);
+    el.removeAttribute('data-wait');
+    el.style.height = '';
+  }
+  // Draws what is on the screen and one screen either side. What is above keeps the page where it was.
+  function drawNear() {
+    const art = $('#book'), secs = art.children, H = window.innerHeight;
+    let lo = 0, hi = secs.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (secs[mid].getBoundingClientRect().bottom > -H) hi = mid; else lo = mid + 1;
+    }
+    for (let k = lo; k < secs.length; k++) {
+      const box = secs[k].getBoundingClientRect();
+      if (box.top > H * 2) break;
+      if (!secs[k].hasAttribute('data-wait')) continue;
+      if (!book.has(k)) { const b = book; b.need(k).then(() => { if (book === b && settings.mode !== 'page') drawNear(); }).catch(lostConnection); continue; }
+      const next = box.top < 0 && box.bottom <= H ? secs[k + 1] : null;   // what the reader sees is after it
+      const was = next && next.getBoundingClientRect().top;
+      drawSection(secs[k]);
+      if (next) window.scrollBy(0, next.getBoundingClientRect().top - was);
+    }
+  }
+  let toldAt = 0;
+  function lostConnection() {
+    if (Date.now() - toldAt < 5000) return;
+    toldAt = Date.now();
+    const t = $('#toast');
+    t.textContent = 'This part of the book is not on this device yet. It needs a connection.';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 4000);
   }
 
   // Where the reader is: the first block at the top of the screen (scroll) or on this page (pages).
@@ -164,9 +214,13 @@
     return els.length ? +els[ans].dataset.i : 0;
   }
   let anchor = 0;   // the block the reader is at; kept so a re-layout (font, size, rotation) returns to it
+  let going = -1;   // the block asked for while its piece of the book is still on its way (the anchor moves meanwhile)
   function goTo(i) {
     i = Math.max(0, Math.min(book.blocks.length - 1, i | 0));
     anchor = i;
+    const k = sectionOf(i), b = book;
+    going = b.has(k) ? -1 : i;
+    if (going === i) { b.need(k).then(() => { if (book === b && going === i) goTo(i); }).catch(lostConnection); return; }
     if (settings.mode === 'page') {
       $('#reader').hidden = true;
       $('#pager').hidden = false;
@@ -175,10 +229,12 @@
       $('#pager').hidden = true;
       $('#reader').hidden = false;
       const art = $('#book');
-      if (!art.firstChild) art.innerHTML = book.sections.map((_, k) => sectionHTML(k)).join('');
+      if (!art.firstChild) drawShell();
+      drawSection(art.children[k]);
       const el = art.querySelector(`p[data-i="${i}"]`);
       const bar = $('#topbar').offsetHeight;
       window.scrollTo(0, i === 0 ? 0 : el.getBoundingClientRect().top + window.scrollY - bar - 2);
+      drawNear();
       updateScrub(i);
     }
     savePos();
@@ -187,12 +243,13 @@
   function updateScrub(i) {
     if (scrubbing) return;
     $('#scrub-range').value = Math.round((book.cum[i] / book.total) * 1000);
+    drawScrub();
     scrubLabel(i);
   }
   function scrubLabel(i) {
     const s = book.sections[sectionOf(i)];
     const pct = Math.round((book.cum[i] / book.total) * 100);
-    $('#scrub-label').textContent = `${s.part} · ${s.title} · ${pct}%`;
+    $('#scrub-label').textContent = `${s.part ? s.part + ' · ' : ''}${s.title} · ${pct}%`;
   }
   function blockAtFraction(f) {
     const target = f * book.total;
@@ -210,6 +267,8 @@
     if (!book || settings.mode === 'page' || scrollRaf) return;
     scrollRaf = requestAnimationFrame(() => {
       scrollRaf = 0;
+      if (!book) return;
+      drawNear();
       const i = anchor = here();
       updateScrub(i);
       savePos();
@@ -286,6 +345,11 @@
     if (dir < 0 && pg.page > 0) return showPage(pg.page - 1, true);
     const to = pg.s + dir;
     if (to < 0 || to >= book.sections.length) return showPage(pg.page, true);   // the very start or end
+    if (!book.has(to)) {
+      const b = book, s = pg.s, p = pg.page;
+      b.need(to).then(() => { if (book === b && pg.s === s && pg.page === p) turnPage(dir); }).catch(lostConnection);
+      return showPage(pg.page, true);
+    }
     renderSection(to);
     const p = dir > 0 ? 0 : pg.pages - 1;
     slideTo(-p * pg.step + dir * pg.step, false);
@@ -398,7 +462,9 @@
   // ---------- Scrubber ----------
   let scrubbing = false;
   const range = $('#scrub-range');
+  function drawScrub() { range.style.setProperty('--at', range.value / 10 + '%'); }
   range.addEventListener('input', () => {
+    drawScrub();
     if (!book) return;
     scrubbing = true;
     scrubLabel(blockAtFraction(range.value / 1000));
@@ -516,18 +582,25 @@
     $(id).hidden = false;
     $('#scrim').hidden = false;
   }
-  function closePanels() { $$('.panel').forEach((p) => { p.hidden = true; }); $('#scrim').hidden = true; }
+  function closePanels() {
+    const log = !$('#panel-mybooks').hidden;
+    $$('.panel').forEach((p) => { p.hidden = true; });
+    $('#scrim').hidden = true;
+    if (log && !$('#library').hidden) LitShelf.fill();   // what was changed in My books shows on the shelf
+  }
   $('#scrim').addEventListener('click', closePanels);
   $$('.panel .close').forEach((b) => b.addEventListener('click', closePanels));
   $('#btn-nav').addEventListener('click', () => openPanel('#panel-nav'));
   $('#btn-set').addEventListener('click', () => openPanel('#panel-set'));
   $('#btn-about').addEventListener('click', () => openPanel('#panel-about'));
-  $('#btn-lib').addEventListener('click', () => { location.hash = ''; });
+  // The arrow is the way back: when the book was opened from the shelf it goes back to it, as the phone's own Back does,
+  // so that Back on the shelf then leaves the app rather than opening the book again.
+  $('#btn-lib').addEventListener('click', () => { if (fromShelf) history.back(); else location.hash = ''; });
 
   function renderToc() {
     let h = '', part = '';
     book.sections.forEach((s, k) => {
-      if (s.part !== part) { if (part) h += '</div>'; part = s.part; h += `<div class="toc-part">${esc(part)}</div><div class="toc">`; }
+      if (k === 0 || s.part !== part) { if (k) h += '</div>'; part = s.part; h += `${part ? `<div class="toc-part">${esc(part)}</div>` : ''}<div class="toc">`; }
       const pct = Math.round((book.cum[book.starts[k]] / book.total) * 100);
       h += `<button data-s="${k}"><span>${esc(s.title)}</span><span class="pct">${pct}%</span></button>`;
     });
@@ -574,21 +647,69 @@
   function relayout(i) {
     closeDict();
     if (settings.mode !== 'page') $('#flow').innerHTML = '';
+    if (settings.mode !== 'page' && $('#book').firstChild) guessAll();
     goTo(i);
   }
   let resizeT = 0;
   function reflowPages() {
     if (!book) return;
     clearTimeout(resizeT);
-    resizeT = setTimeout(() => (settings.mode === 'page' ? pageGoTo(anchor) : goTo(anchor)), 150);
+    resizeT = setTimeout(() => {
+      if (!book || going >= 0) return;   // closed, or on its way somewhere
+      if (settings.mode === 'page' && book.has(sectionOf(anchor))) pageGoTo(anchor); else goTo(anchor);
+    }, 150);
   }
   window.addEventListener('resize', () => { if (settings.mode === 'page') reflowPages(); });
   if (document.fonts) document.fonts.addEventListener('loadingdone', reflowPages);
 
+  // ---------- My books: the reading log (../js/readinglog.js) ----------
+  // A work is one book on the shelf, its id the work's own; its parts are the sections of its contents, and how far
+  // along it is the share of its text up to the end of the passage at the top of the screen.
+  function logPlace() {
+    if (!book || !window.ReadingLog) return;
+    const i = Math.max(0, Math.min(book.blocks.length - 1, anchor));
+    const k = sectionOf(i);
+    const s = book.sections[k];
+    const progress = Math.round(((book.cum[i] + book.blocks[i].x.length) / book.total) * 100);
+    ReadingLog.at({ id: book.id, title: book.work.title.slice(0, 120), pos: k + 1, of: book.sections.length,
+      part: String(s.title || '').slice(0, 120), progress: Math.max(0, Math.min(100, progress)) });
+  }
+  function openShelf() {
+    openPanel('#panel-mybooks');
+    if (window.ReadingLog) ReadingLog.render();
+  }
+  let toastTimer = 0;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+  $('#btn-mybooks').addEventListener('click', openShelf);
+  $('#lib-mybooks').addEventListener('click', openShelf);
+  if (window.ReadingLog) {
+    ReadingLog.init({
+      app: 'classicbooks',
+      mode: 'linear',
+      reading: () => !!book && $$('.panel').every((p) => p.hidden),
+      playing: () => false,
+      // the site's own catalogue, whatever it holds when the shelf is drawn
+      books: () => (Array.isArray(WORKS) ? WORKS : []).map((w) => ({ id: w.id, title: w.title })),
+      open: (id) => { closePanels(); location.hash = id; },
+      cover: LitShelf.cover,
+      openShelf,
+      toast,
+    });
+  }
+
   // ---------- Routing ----------
+  let shelfUp = false, fromShelf = false;
   function route() {
     const id = decodeURIComponent(location.hash.slice(1));
     const w = WORKS.find((x) => x.id === id);
+    if (w && (!book || book.id !== w.id)) fromShelf = shelfUp;   // the entry before this one is the shelf
+    shelfUp = !w;
     if (w) { if (!book || book.id !== w.id) { closeReader(); openBook(w); } } else showLibrary();
   }
   window.addEventListener('hashchange', route);

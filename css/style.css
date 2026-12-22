@@ -2,7 +2,7 @@
 :root {
   --bg: #f4eddc;
   --text: #2c261e;
-  --muted: #8a7f6c;
+  --muted: #736a58;         /* 4.5 to 1 on the page, as small type needs */
   --rule: #d9ceb5;
   --accent: #8b2a1f;        /* ribbon red */
   --bar: #f4eddc;
@@ -16,11 +16,11 @@
   --top: calc(52px + env(safe-area-inset-top));
 }
 body.theme-white {
-  --bg: #ffffff; --text: #1d1d1d; --muted: #8a8a8a; --rule: #e2e2e2;
+  --bg: #ffffff; --text: #1d1d1d; --muted: #6f6f6f; --rule: #e2e2e2;
   --bar: #ffffff; --panel: #ffffff; --flash: rgba(230, 180, 60, 0.3); --read: rgba(230, 180, 60, 0.1);
 }
 body.theme-night {
-  --bg: #161412; --text: #cfc5b1; --muted: #857b6a; --rule: #3a342c;
+  --bg: #161412; --text: #cfc5b1; --muted: #958b78; --rule: #3a342c;
   --accent: #c0503f; --bar: #161412; --panel: #211e1a;
   --hover: rgba(255, 255, 255, 0.06); --flash: rgba(200, 150, 60, 0.25); --read: rgba(200, 150, 60, 0.08);
 }
@@ -105,6 +105,7 @@ body.theme-night .dropcap { color: var(--text); }
 .poetry p { text-align: left; }
 .poetry .v { display: block; padding-inline-start: 1.2em; text-indent: -1.2em; margin-bottom: .15em; }
 .poetry .v.first { padding-inline-start: 0; text-indent: 0; }
+.poetry .v.first + .v { display: flow-root; }   /* beside the large number, not under it, when verse 1 is one line long */
 
 .vn {
   font-size: .55em; vertical-align: .6em; line-height: 0;
@@ -154,6 +155,15 @@ body.mode-page #reader { display: none; }
 #planpill-text { overflow: hidden; text-overflow: ellipsis; }
 #planpill-done { background: var(--accent); color: #fff; border-radius: 999px; padding: 7px 12px; }
 #planpill-x { padding: 6px 8px; color: var(--muted); }
+
+/* ---------- A text that was taken off: said once, under the top bar ---------- */
+#gone {
+  position: fixed; z-index: 15; left: 50%; transform: translateX(-50%); top: calc(var(--top) + 10px); width: min(480px, calc(100vw - 24px));
+  background: var(--panel); border: 1px solid var(--rule); border-radius: 14px; padding: 14px 16px; box-shadow: 0 4px 18px rgba(0,0,0,.14);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+#gone p { margin: 0 0 10px; }
+.gone-acts { display: flex; gap: 8px; }
 
 /* ---------- Toast ---------- */
 #toast {
@@ -321,7 +331,7 @@ body.follow-verse .v.reading { background: var(--flash); }
 .account-row:hover { background: var(--hover); }
 .install-row b { display: block; font-weight: 500; }
 .install-row small { display: block; color: var(--muted); font-size: 13px; margin-top: 1px; }
-.install-row .acct-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+.account-row .acct-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
 .install-help { margin: -4px 0 10px; }
 #panel-account input {
   display: block; width: 100%; font: inherit; font-size: 16px; padding: 11px 12px; margin: 0 0 8px;
@@ -334,6 +344,17 @@ body.follow-verse .v.reading { background: var(--flash); }
 button.link { color: var(--accent); text-decoration: underline; padding: 8px 0; font-size: 14px; }
 .notice { background: var(--hover); border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.5; }
 .google { font-weight: 500; }
+.del-open { display: block; margin: 8px auto 0; }
+.del-form { margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.5; }
+.del-form h3 { font: 500 17px/1.3 var(--serif); letter-spacing: 0; text-transform: none; color: var(--text); margin: 0 0 6px; }
+.del-form p { margin: 0 0 8px; }
+.del-form ul { margin: 0 0 8px; padding-left: 1.2em; }
+.del-form label { display: block; margin: 0 0 4px; }
+.del-form .del-pass { margin-top: 4px; }
+.del-form .notice { margin: 8px 0; }
+.primary:disabled { opacity: .6; }
+.small-note a, .text-credit { color: var(--accent); }
+.text-credit { font-size: 13px; padding: 4px 0; }
 
 /* ---------- ESV (owner's account) ---------- */
 .acct-esv { margin: 0 0 14px; padding: 0 0 14px; border-bottom: 1px solid var(--rule); }
@@ -383,3 +404,39 @@ body.playing #versebar { bottom: calc(84px + env(safe-area-inset-bottom)); }
 .text-pick { min-width: 0; max-width: 230px; font: inherit; font-size: 14px; padding: 7px 8px; border: 1px solid var(--rule); border-radius: 10px; background: var(--bg); color: var(--text); }
 .text-choose { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; min-width: 0; }
 #text-search { width: 230px; max-width: 100%; font: inherit; font-size: 14px; padding: 7px 8px; border: 1px solid var(--rule); border-radius: 10px; background: var(--bg); color: var(--text); }
+/* ---------- My books: the reading log (js/readinglog.js), in FreeBiblos and Classic Books ---------- */
+.rl-year { display: flex; align-items: center; gap: 8px; padding: 2px 0 14px; }
+.rl-yr-mid { flex: 1; text-align: center; }
+.rl-yr { font-family: var(--serif); font-size: 26px; line-height: 1.1; }
+.rl-yr-sum { font-size: 14px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+.rl-yr-btn { width: 44px; height: 44px; border-radius: 10px; font-size: 22px; color: var(--muted); }
+.rl-yr-btn:hover:not([disabled]) { background: var(--hover); color: var(--text); }
+.rl-yr-btn[disabled] { opacity: .3; cursor: default; }
+.rl-tabs { display: flex; width: 100%; margin: 0 0 6px; }
+.rl-tabs button { flex: 1; padding: 9px 8px; }
+.rl-list .rl-book { display: block; }
+.rl-row { display: flex; align-items: center; gap: 4px; }
+.rl-row .go { flex: 1; min-width: 0; }
+.rl-what { flex: 1; min-width: 0; }
+.rl-meta { font-size: 13px; line-height: 1.4; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.rl-bar { height: 4px; max-width: 320px; margin: 8px 0 2px; border-radius: 99px; background: var(--rule); overflow: hidden; }
+.rl-bar > div { height: 100%; border-radius: 99px; background: var(--accent); }
+.rl-more { width: 44px; height: 44px; flex: none; border-radius: 10px; color: var(--muted); font-size: 20px; }
+.rl-more:hover, .rl-book.open .rl-more { background: var(--hover); color: var(--text); }
+.rl-acts { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 6px 12px; }
+.rl-acts button { font-size: 14px; padding: 8px 12px; }
+.rl-acts .rl-remove { color: var(--accent); }
+.rl-empty { font-size: 14px; line-height: 1.5; margin: 14px 2px 4px; }
+.rl-add { display: flex; gap: 8px; margin: 12px 0 4px; }
+.rl-add select { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 9px 10px; border: 1px solid var(--rule); border-radius: 10px; background: var(--bg); color: var(--text); }
+.rl-switch-row { display: flex; align-items: flex-start; gap: 14px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 12px; cursor: pointer; }
+.rl-switch-text { flex: 1; min-width: 0; }
+.rl-switch-text b { display: block; font-weight: 600; font-size: 15px; line-height: 1.35; }
+.rl-switch-text small { display: block; margin-top: 4px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.rl-switch { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 46px; height: 28px; margin: 2px 0 0; border-radius: 99px; background: var(--rule); cursor: pointer; transition: background .2s; }
+.rl-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .2s; }
+.rl-switch:checked { background: var(--accent); }
+.rl-switch:checked::after { transform: translateX(18px); }
+.rl-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rl-link-status { margin-top: 8px; }
+.rl-msg { color: var(--accent); }

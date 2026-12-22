@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build literature/texts/pilgrims-progress.json from public-domain transcriptions.
+"""The Pilgrim's Progress, from public-domain transcriptions. books_faith.py calls build() for the shelf
+(build.py); run by itself, this writes the whole book into one JSON file.
 
 Sources (download them first, then pass their paths):
   part1  Project Gutenberg #131, plain text:  https://www.gutenberg.org/cache/epub/131/pg131.txt

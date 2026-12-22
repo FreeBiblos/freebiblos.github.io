@@ -1,11 +1,13 @@
 // Sign-in (Google, or email and password) and sync of the reader's place, bookmarks, saved verses
 // and reading plan via Firebase.
 import { firebaseConfig } from './firebase-config.js';
+import { friendly, closedPopup, accountGone } from './auth-words.js';
+import { mountDelete } from './account-delete.js';
 import {
   initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged,
   createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification,
-  getFirestore, doc, getDoc, setDoc,
-} from '../vendor/firebase.js';
+  getFirestore, doc, getDoc, setDoc, updateDoc,
+} from '../vendor/firebase-2.js';
 
 const K = window.KJV;
 const $ = (s) => document.querySelector(s);
@@ -16,14 +18,18 @@ let user = null;
 let pushTimer = 0;
 let lastSynced = null;
 let message = '';
+let farewell = '';               // what the panel says once the account is deleted
+let deleting = false;            // the account is being deleted: nothing is saved to it any more
+let saving = Promise.resolve();  // the save on its way, if any
 
 // Email accounts must confirm their address before they can sync (Google accounts already are).
-const canSync = () => user && (user.emailVerified || user.providerData.some((p) => p.providerId === 'google.com'));
+const confirmed = () => user && (user.emailVerified || user.providerData.some((p) => p.providerId === 'google.com'));
+const canSync = () => !deleting && confirmed();
 
 function render() {
   $('#acct-out').hidden = !!user;
   $('#acct-in').hidden = !user;
-  $('#acct-verify').hidden = !user || canSync();
+  $('#acct-verify').hidden = !user || confirmed();
   if (message) statusEl.textContent = message;
   else if (user) {
     const when = lastSynced ? ` · synced ${lastSynced.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : '';
@@ -33,20 +39,6 @@ function render() {
   }
   summaryEl.textContent = user ? `Signed in · ${user.email}` : 'Sign in to save your progress';
 }
-
-const friendly = (e) => ({
-  'auth/invalid-credential': 'That email and password don’t match.',
-  'auth/wrong-password': 'That email and password don’t match.',
-  'auth/user-not-found': 'There’s no account with that email. Tap “Create account”.',
-  'auth/email-already-in-use': 'There’s already an account with that email. Tap “Sign in”.',
-  'auth/weak-password': 'Please use a password of at least 6 characters.',
-  'auth/invalid-email': 'That doesn’t look like an email address.',
-  'auth/too-many-requests': 'Too many tries. Please wait a minute and try again.',
-  'auth/network-request-failed': 'No connection. Please try again when you’re online.',
-  'auth/operation-not-allowed': 'This sign-in method isn’t switched on yet.',
-  'auth/unauthorized-domain': 'Sign-in isn’t allowed on this website yet.',
-  'auth/popup-blocked': 'Your browser blocked the sign-in window. Please allow pop-ups and try again.',
-}[e && e.code] || `That didn’t work. Please try again.${e && e.code ? ` (${e.code})` : ''}`);
 
 if (!firebaseConfig.apiKey) {
   statusEl.textContent = 'Sign-in isn’t set up yet.';
@@ -62,10 +54,25 @@ if (!firebaseConfig.apiKey) {
     clearTimeout(pushTimer);
     pushTimer = 0;
     if (!canSync()) return;
-    await setDoc(userDoc(), K.syncData());
+    saving = store();
+    await saving;
     lastSynced = new Date();
     message = '';
     render();
+  }
+
+  // Changes the saved data only where it is already there. A device still signed in to an account that was deleted
+  // on another one would otherwise write the reading back after it.
+  async function store() {
+    const u = user;
+    const data = K.syncData();
+    try {
+      await updateDoc(userDoc(), data);
+    } catch (e) {
+      if (!e || e.code !== 'not-found') throw e;
+      await u.reload();   // fails when the account no longer exists
+      if (user === u && canSync()) await setDoc(userDoc(), data);
+    }
   }
 
   async function pull() {
@@ -96,6 +103,13 @@ if (!firebaseConfig.apiKey) {
   }
 
   function handleError(e) {
+    if (accountGone(e)) {   // deleted on another device: sign out here too; the reading on this device stays
+      farewell = 'This account was deleted or switched off, so this device is signed out.';
+      K.setUid(null);
+      signOut(auth).catch(() => {});
+      if (!user) { message = farewell; render(); }   // Firebase had signed this device out already
+      return;
+    }
     if (e && e.code === 'permission-denied') {
       message = `${user ? user.email : 'This account'} can’t sync yet. Ask the owner of the app to approve it.`;
     } else {
@@ -104,9 +118,29 @@ if (!firebaseConfig.apiKey) {
     render();
   }
 
+  const deletion = mountDelete($('#acct-delete'), {
+    db,
+    user: () => user,
+    async before() {
+      deleting = true;
+      clearTimeout(pushTimer);
+      pushTimer = 0;
+      await saving.catch(() => {});
+      farewell = 'Your account is deleted, with the reading kept in it and the reading log on this device.';
+    },
+    failed() { deleting = false; farewell = ''; },
+    done() {
+      deleting = false;
+      K.setUid(null);
+      K.toast('Account deleted.');
+    },
+  });
+
   onAuthStateChanged(auth, async (u) => {
     user = u;
-    message = '';
+    message = u ? '' : farewell;
+    if (u) farewell = '';
+    deletion.close();
     if (typeof K.setAccount === 'function') await K.setAccount(canSync() ? u.email : null).catch(() => {});
     render();
     if (u) await pull();
@@ -126,7 +160,7 @@ if (!firebaseConfig.apiKey) {
     try {
       await signInWithPopup(auth, provider);
     } catch (e) {
-      if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) return;
+      if (closedPopup(e)) return;
       throw e;
     }
   }));
@@ -162,7 +196,7 @@ if (!firebaseConfig.apiKey) {
     if (pushTimer) await push().catch(() => {});
     await signOut(auth);
     K.setUid(null);
-    message = '';
+    message = farewell = '';
     render();
   });
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Free Bible</title>
-<meta name="description" content="A free, book-like Bible: the King James Version and Bibles in over 130 languages. Works offline.">
+<meta name="description" content="A free, book-like Bible: the King James Version and Bibles in over 120 languages. Works offline.">
 <meta name="theme-color" content="#f4eddc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@400;500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<script src="js/app-mode.js"></script>
 </head>
 <body class="hide-vn">
 
@@ -27,6 +28,9 @@
       <svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
     </button>
     <button id="btn-vn" class="icon-btn vn-btn" aria-pressed="false" aria-label="Show verse numbers" title="Verse numbers">¹²³</button>
+    <button id="btn-mybooks" class="icon-btn" aria-label="My books" title="My books">
+      <svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5v13"/></svg>
+    </button>
     <button id="btn-bm" class="icon-btn" aria-label="Bookmarks" title="Bookmarks">
       <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>
     </button>
@@ -79,6 +83,11 @@
   <button id="planpill-x" aria-label="Close">✕</button>
 </div>
 
+<div id="gone" role="status" hidden>
+  <p id="gone-text"></p>
+  <div class="gone-acts"><button id="gone-choose" class="secondary">Choose a text</button><button id="gone-x" class="secondary">Close</button></div>
+</div>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <!-- Panels -->
@@ -118,6 +127,11 @@
   <div class="panel-body" id="plan-body"></div>
 </section>
 
+<section id="panel-mybooks" class="panel" hidden aria-label="My books">
+  <div class="panel-head"><h2>My books</h2><button class="close" aria-label="Close">✕</button></div>
+  <div class="panel-body" id="mybooks-body"></div>
+</section>
+
 <section id="panel-account" class="panel small" hidden aria-label="Account">
   <div class="panel-head"><h2>Account</h2><button class="close" aria-label="Close">✕</button></div>
   <div class="panel-body">
@@ -150,19 +164,20 @@
         </div>
       </div>
       <button id="btn-signout" class="secondary wide">Sign out</button>
+      <div id="acct-delete"></div>
     </div>
-    <p class="muted small-note">Signing in keeps your place, bookmarks, saved verses and reading plan the same on all your devices.</p>
+    <p class="muted small-note">Signing in keeps your place, bookmarks, saved verses and reading plan the same on all your devices. <a href="privacy/">Privacy policy</a></p>
   </div>
 </section>
 
 <section id="panel-set" class="panel small" hidden aria-label="Display settings">
   <div class="panel-head"><h2>Display</h2><button class="close" aria-label="Close">✕</button></div>
   <div class="panel-body">
-    <button id="open-account" class="account-row"><span class="acct-icon" aria-hidden="true">👤</span><span id="account-summary">Sign in to save your progress</span><span class="chev">›</span></button>
+    <button id="open-account" class="account-row"><span class="acct-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20c.8-4 3.6-6 7.2-6s6.4 2 7.2 6"/></svg></span><span id="account-summary">Sign in to save your progress</span><span class="chev">›</span></button>
     <button id="btn-install" class="account-row install-row" hidden><span class="acct-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg></span><span><b>Install the app</b><small>Works offline · no app store needed</small></span><span class="chev">›</span></button>
     <p id="install-help" class="notice install-help" hidden></p>
     <div class="row"><span>Text</span>
-      <div class="text-choose"><select id="set-text" class="text-pick" aria-label="Bible text"></select><input id="text-search" type="search" placeholder="Search languages" aria-label="Search languages"></div>
+      <div class="text-choose"><select id="set-text" class="text-pick" aria-label="Bible text"></select><input id="text-search" type="search" placeholder="Search languages" aria-label="Search languages"><a id="text-credit" class="text-credit" href="credits/">Licence and credits</a></div>
     </div>
     <div class="row" id="row-under"><span>KJV underneath</span>
       <div class="seg" id="set-under"><button data-v="off">Off</button><button data-v="on">On</button></div>
@@ -198,10 +213,13 @@
       <div class="voice-pick"><select id="set-voice" aria-label="Reading voice"></select><button id="voice-test" class="secondary">Test</button></div>
     </div>
     <p class="muted small-note">In Pages mode: slide the page to the left to turn it, or to the right to go back (arrow keys and the mouse wheel work too). Tap to show or hide the menu; press and hold a verse to highlight, copy or share it.</p>
+    <p class="muted small-note"><a href="privacy/">Privacy policy</a> · <a href="credits/">Credits and licences</a></p>
   </div>
 </section>
 
+<script src="js/readinglog.js"></script>
 <script src="js/app.js"></script>
 <script type="module" src="js/sync.js"></script>
+<script src="js/back.js"></script>
 </body>
 </html>

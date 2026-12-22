@@ -1,7 +1,7 @@
 {
   "name": "Free Bible",
   "short_name": "Free Bible",
-  "description": "A free, book-like Bible: the King James Version and Bibles in over 130 languages. Works offline.",
+  "description": "A free, book-like Bible: the King James Version and Bibles in over 120 languages. Works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

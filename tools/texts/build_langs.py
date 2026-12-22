@@ -40,13 +40,13 @@ TEXTS = {
     "fi-1776": ("sm", "FinBiblia", "fi", "Biblia 1776"),
     "ja-kougo": ("sm", "JapKougo", "ja", "口語訳"),
     "vi-1934": ("ob", "vie-cadman.osis.xml", "vi", "Kinh Thánh 1934"),
+    # Not "bg" (Veren, 2010) or "sq" (Diodati i Ri): open-bibles had them as public domain and they are not. Taken off
+    # on 21 December 2026 (docs/play-site.md).
     "th": ("ob", "tha-thai.osis.xml", "th", "พระคัมภีร์ไทย"),
-    "bg": ("ob", "bul-bulgarian.osis.xml", "bg", "Библия"),
     "el-vam": ("sm", "GreVamvas", "el", "Βάμβας 1850"),
     "ml-1910": ("sm", "Mal1910", "ml", "സത്യവേദപുസ്തകം 1910"),
     "my-jud": ("sm", "BurJudson", "my", "Judson 1835"),
     "sr-dk": ("sm", "SrKDEkavski", "sr", "Даничић-Караџић"),
-    "sq": ("ob", "sqi-albanian.osis.xml", "sq", "Bibla"),
     "mi": ("ob", "mri-maori.osis.xml", "mi", "Paipera Tapu"),
     "mg-1865": ("sm", "Mg1865", "mg", "Baiboly 1865"),
     # From eBible.org (fetched by the BibleApp-audio repo's ebible workflow), <id>/<id>_usfx.xml

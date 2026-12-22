@@ -1,0 +1,17 @@
+{
+  "id": "/literature/",
+  "name": "Classic Books",
+  "short_name": "Classic Books",
+  "description": "Classic books, complete and unabridged, free to read. Opened books work offline.",
+  "start_url": "./?app=classic-books",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4eddc",
+  "theme_color": "#f4eddc",
+  "icons": [
+    { "src": "icons/classic-books-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/classic-books-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/classic-books-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/classic-books-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,6 @@
+/* The shelf as the Classic Books app (../js/app-mode.js says when: html.in-classics). It stands alone there: no way to
+   the Bible reader. Anything else that belongs only to the website can carry the class site-only. */
+.in-classics #library a[href="../"], .in-classics .site-only { display: none; }
+
+.lib-links { display: block; margin-top: 6px; }
+.in-classics .lib-links { margin-top: 0; }

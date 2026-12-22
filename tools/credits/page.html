@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Credits and licences · FreeBiblos</title>
+<meta name="description" content="Every Bible text in FreeBiblos with its licence, copyright holder and source, and the voices, typefaces and tools the site uses.">
+<meta name="theme-color" content="#f4eddc">
+<!-- Written by tools/credits/build_credits.py from tools/credits/sources.json and page.html: change those, not this. -->
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+<main class="page">
+  <p class="page-back"><a href="../">‹ FreeBiblos</a></p>
+  <h1>Credits and licences</h1>
+  <p>The Bible texts in FreeBiblos (freebiblos.com and the FreeBiblos app for Android) come from the people and publishers named here. Each keeps the rights its licence says.</p>
+  <p>FreeBiblos changes the layout of these texts, not their wording: they are set verse by verse beside the King James numbering, and footnotes, section headings and pictures are left out. A holder’s name here does not mean that the holder endorses FreeBiblos. A text whose licence is ShareAlike (SA) is offered here under that same licence.</p>
+  <label class="muted" for="find">Find a language, translation or holder</label>
+  <input id="find" class="find" type="search" autocomplete="off">
+  <p class="find-none muted" hidden>Nothing here has that name.</p>
+
+  <section>
+    <h2>English and the original languages</h2>
+    <ul class="credits">
+{{ORIGINALS}}
+    </ul>
+    <p>The table that matches Hebrew verse numbers to English ones is from <a href="https://www.stepbible.org/">STEPBible.org</a> (TVTMS), <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, adapted for this site.</p>
+  </section>
+
+  <section>
+    <h2>Texts under a free licence</h2>
+    <p class="muted">Each licence’s own page says what it allows. NC: not for commercial use. ND: the text may not be changed. SA: shared under the same licence. Licences read on {{READ}}. Biblica’s original texts are free at <a href="https://www.biblica.com/">biblica.com</a> and <a href="https://open.bible/">open.bible</a>.</p>
+    <ul class="credits">
+{{FREE}}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Texts under their holder’s copyright</h2>
+    <ul class="credits">
+{{HELD}}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Texts in the public domain</h2>
+    <ul class="credits">
+{{PUBLIC}}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Voices, typefaces and software</h2>
+    <ul class="credits">
+      <li id="voice-daniel"><span class="t">“Daniel”, the English voice</span><span class="c">A synthesised voice: Kokoro, <i>bm_daniel</i>, by hexgrad. <a href="https://huggingface.co/hexgrad/Kokoro-82M">Apache License 2.0</a>.</span></li>
+      <li id="voice-greek"><span class="t">The Greek voice</span><span class="c">A synthesised voice: Chatterbox Multilingual, by Resemble AI. <a href="https://github.com/resemble-ai/chatterbox">MIT License</a>.</span></li>
+      <li id="typefaces"><span class="t">Literata, EB Garamond and Noto Serif Hebrew</span><span class="c">By The Literata Project Authors, The EB Garamond Project Authors and The Noto Project Authors, from <a href="https://fonts.google.com/">Google Fonts</a>. <a href="https://openfontlicense.org/">SIL Open Font License 1.1</a>.</span></li>
+      <li id="firebase"><span class="t">Firebase JavaScript SDK</span><span class="c">By Google, for signing in. <a href="https://github.com/firebase/firebase-js-sdk">Apache License 2.0</a>.</span></li>
+    </ul>
+  </section>
+
+  <p>The sources of Classic Books are on <a href="../literature/credits/">its own page</a>.</p>
+  <p>A holder who finds a mistake here can write to <a href="mailto:support@smashpc.com?subject=FreeBiblos%20credits">support@smashpc.com</a>.</p>
+  <p class="page-foot"><a href="../privacy/">Privacy policy</a> · smashPC LLC, 251 N. Elmwood Ave., Palatine, IL 60074</p>
+</main>
+<script src="../js/page.js"></script>
+</body>
+</html>
