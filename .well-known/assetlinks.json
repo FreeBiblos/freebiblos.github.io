@@ -1,0 +1,32 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.smashpc.freebiblos",
+      "sha256_cert_fingerprints": [
+        "58:69:3D:D1:CE:A1:2D:F2:14:41:26:6B:33:91:FF:04:47:35:D5:36:0F:6B:F1:AA:47:A5:A2:99:0A:21:24:C0",
+        "F9:0E:2C:C2:02:56:BB:40:33:4B:FB:85:52:D2:90:E9:E9:71:D9:26:81:FF:BF:DC:57:B6:71:02:6C:A9:F8:9C",
+        "B7:89:D4:06:69:99:51:74:48:A9:47:EA:5F:DD:A8:77:15:1C:D0:6E:10:82:11:9E:16:A0:E3:25:80:AB:14:32",
+        "D9:91:E3:B1:5A:81:8C:30:54:DD:F1:98:BE:14:CB:B9:1A:8F:D7:8B:F2:E2:84:88:21:B2:07:A5:25:63:DE:28"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.smashpc.classicbooks",
+      "sha256_cert_fingerprints": [
+        "B9:BE:59:97:BD:62:D0:AF:72:E9:FE:62:C3:84:68:8E:B2:37:C6:62:96:DC:CF:FD:CC:CD:6B:AF:8E:7F:08:5D",
+        "75:F7:30:A6:EF:54:69:A1:DD:0D:B3:F9:37:C2:D7:43:D7:79:9D:19:6D:7E:19:CB:31:0D:34:04:2C:13:73:05",
+        "74:3E:14:6F:D7:C8:02:A8:E3:F4:8E:73:B2:BD:E8:BB:B7:4F:D4:3A:42:C2:0C:88:D3:54:45:C4:06:55:07:49",
+        "9F:2C:E2:03:D0:2D:43:54:82:7F:B4:2C:16:2A:EE:EB:0A:BC:34:EA:F1:D0:D6:11:12:68:04:AF:76:5B:7B:EC"
+      ]
+    }
+  }
+]
